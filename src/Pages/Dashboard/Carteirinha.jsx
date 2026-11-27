@@ -4,12 +4,14 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import FlipIcon from "@mui/icons-material/Flip";
 import logo from "../../Assets/imgs/logo_pilulas.png";
+import logoAgrogestor from "../../Assets/imgs/instituto-agrogestor.png";
+import brasaoSP from "../../Assets/imgs/brasao-sao-paulo.png";
 import baixarCarteirinha from "./baixarCarteirinha";
 import codigoBarrasCarteirinha from "./codigoBarrasCarteirinha";
+import { CURSO_CARTEIRINHA, NOME_INSTITUCIONAL } from "./dadosCarteirinha";
 import "./carteirinha.css";
 
 const API_CARTEIRINHA = "https://backend-pilulas-mentoria.herokuapp.com/carteirinha";
-const CURSO_CARTEIRINHA = "MBM em Neurociências";
 
 function requisitarCarteirinha(caminho, metodo, dados, signal) {
   return fetch(`${API_CARTEIRINHA}${caminho}`, {
@@ -135,7 +137,7 @@ export default function Carteirinha({ onClose, credenciais }) {
     try {
       const resposta = await requisitarCarteirinha("/cpf", "PUT", { email, password, cpf });
       const dados = await resposta.json();
-      setUsuario((atual) => ({ ...atual, cpf: dados.cpf }));
+      setUsuario((atual) => ({ ...atual, cpf: dados.cpf, comprovante: dados.comprovante }));
       setCpfDigitado("");
     } catch (falha) {
       setErroCPF(falha.message);
@@ -173,7 +175,10 @@ export default function Carteirinha({ onClose, credenciais }) {
     setBaixando(true);
     setErro(false);
     try {
-      await baixarCarteirinha({ ...dados, logo, foto, codigoBarras });
+      await baixarCarteirinha({
+        ...dados, nomeInstitucional: NOME_INSTITUCIONAL, logo, logoAgrogestor, brasaoSP, foto, codigoBarras,
+        comprovante: usuario.comprovante
+      });
     } catch {
       setErro(true);
     } finally {
@@ -237,7 +242,13 @@ export default function Carteirinha({ onClose, credenciais }) {
                   </button>
                   <input ref={seletorFoto} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={trocarFoto} />
                   <div className="carteirinha-informacoes">
-                    <img className="carteirinha-logo" src={logo} alt="Pílulas de Mentoria" />
+                    <div className="carteirinha-identidade">
+                      <div className="carteirinha-marcas">
+                        <img className="carteirinha-logo" src={logo} alt="Pílulas de Mentoria" />
+                        <img className="carteirinha-logo" src={logoAgrogestor} alt="Instituto Agrogestor" />
+                      </div>
+                      <p className="carteirinha-nome-institucional">{NOME_INSTITUCIONAL}</p>
+                    </div>
                     <Campos campos={frente} />
                   </div>
                   <div className="carteirinha-rodape">
@@ -252,7 +263,16 @@ export default function Carteirinha({ onClose, credenciais }) {
                     <Campos campos={verso} />
                   </div>
                   <div className="carteirinha-marca-verso">
-                    <img className="carteirinha-logo" src={logo} alt="" />
+                    <div className="carteirinha-brasao">
+                      <img src={brasaoSP} alt="Brasão do Estado de São Paulo" />
+                      <small>Referência visual<br />Estado de São Paulo</small>
+                    </div>
+                    {usuario.comprovante && (
+                      <a className="carteirinha-qr" href={usuario.comprovante.url} target="_blank" rel="noreferrer">
+                        <img src={usuario.comprovante.qr} alt="" />
+                        <span>Ver comprovante</span>
+                      </a>
+                    )}
                   </div>
                   <div className="carteirinha-rodape carteirinha-contato">
                     <svg className="carteirinha-codigo-barras" role="img" aria-label="Código de barras da matrícula"

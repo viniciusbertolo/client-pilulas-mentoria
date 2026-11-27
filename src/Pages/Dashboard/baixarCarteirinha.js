@@ -57,11 +57,16 @@ function desenharFoto(pdf, foto, x, y) {
 }
 
 export default async function baixarCarteirinha({
-  nome, curso, matricula, cpf, nascimento, validade, email, logo, foto, codigoBarras
+  nome, curso, matricula, cpf, nascimento, validade, email, nomeInstitucional,
+  logo, logoAgrogestor, brasaoSP, foto, codigoBarras, comprovante
 }) {
-  const resposta = await fetch(logo);
-  if (!resposta.ok) throw new Error("Logo indisponível");
-  const imagem = new Uint8Array(await resposta.arrayBuffer());
+  const [imagem, agrogestor, brasao] = await Promise.all(
+    [logo, logoAgrogestor, brasaoSP].map(async (url) => {
+      const resposta = await fetch(url);
+      if (!resposta.ok) throw new Error("Imagem indisponível");
+      return new Uint8Array(await resposta.arrayBuffer());
+    })
+  );
   const pdf = new jsPDF({ format: "a4", unit: "mm" });
   pdf.setProperties({ title: "Identidade estudantil" });
 
@@ -79,7 +84,9 @@ export default async function baixarCarteirinha({
   pdf.rect(faixaFoto, 0, larguraPagina - faixaFoto, 41, "F");
   pdf.setFillColor(CORES.painel);
   pdf.rect(faixaFoto, 41, larguraPagina - faixaFoto, 77, "F");
-  pdf.addImage(imagem, "PNG", 70, 9, 76, 76 * 158 / 500);
+  pdf.addImage(imagem, "PNG", 64, 12, 60, 60 * 158 / 500);
+  pdf.addImage(agrogestor, "PNG", 135, 10, 59, 59 * 127 / 360);
+  escrever(pdf, nomeInstitucional, 68, 33, 134, { tamanho: 12, cor: CORES.papel, negrito: true });
   desenharFoto(pdf, foto, margem, 32);
 
   const textoX = 75;
@@ -108,7 +115,16 @@ export default async function baixarCarteirinha({
   pdf.rect(marcaX, topoVerso, larguraPagina - marcaX, alturaDados, "F");
   pdf.setFillColor(CORES.laranja);
   pdf.rect(marcaX, topoVerso, 2.5, alturaDados, "F");
-  pdf.addImage(imagem, "PNG", marcaX + 5, topoVerso + 46, 39, 39 * 158 / 500);
+  pdf.addImage(brasao, "PNG", marcaX + 15, topoVerso + 13, 19, 22);
+  escrever(pdf, "Referência visual", marcaX + 7, topoVerso + 39, 37, { tamanho: 8, cor: CORES.papel });
+  escrever(pdf, "Estado de São Paulo", marcaX + 7, topoVerso + 44, 37, { tamanho: 8, cor: CORES.papel });
+  if (comprovante) {
+    const qrX = marcaX + 9;
+    const qrY = topoVerso + 56;
+    pdf.addImage(comprovante.qr, "PNG", qrX, qrY, 30, 30);
+    escrever(pdf, "Ver comprovante", marcaX + 7, qrY + 34, 37, { tamanho: 9, cor: CORES.papel, negrito: true });
+    pdf.link(qrX - 2, qrY, 34, 38, { url: comprovante.url });
+  }
 
   escrever(pdf, "Dados do estudante", margem, topoVerso + 10, larguraDados, { tamanho: 19, negrito: true });
   const tamanhoNomeVerso = ajustarFonte(pdf, nome, larguraDados, 17, 3);

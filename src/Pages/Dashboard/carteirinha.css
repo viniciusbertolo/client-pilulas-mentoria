@@ -204,6 +204,30 @@
   height: auto;
 }
 
+.carteirinha-identidade {
+  width: 100%;
+}
+
+.carteirinha-nome-institucional {
+  margin: 5px 0 0;
+  color: #fafafa;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.carteirinha-marcas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.carteirinha-marcas .carteirinha-logo {
+  width: min(calc((100% - 12px) / 2), 155px);
+  object-fit: contain;
+}
+
 .carteirinha-informacoes {
   display: flex;
   flex-direction: column;
@@ -288,10 +312,39 @@
 
 .carteirinha-marca-verso {
   display: grid;
-  place-items: center;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
   padding: 12px;
   border-left: 3px solid #ff5400;
   background: #1a0f1f;
+}
+
+.carteirinha-brasao,
+.carteirinha-qr {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.carteirinha-brasao img {
+  width: min(100%, 56px);
+  height: auto;
+}
+
+.carteirinha-brasao small,
+.carteirinha-qr {
+  color: #fafafa;
+  font-size: 0.68rem;
+}
+
+.carteirinha-qr img {
+  width: min(100%, 96px);
+  aspect-ratio: 1;
+  background: white;
 }
 
 .carteirinha-contato {
@@ -400,6 +453,24 @@
 
   .carteirinha-logo {
     width: min(100%, 148px);
+  }
+
+  .carteirinha-marca-verso {
+    padding: 5px;
+    gap: 7px;
+  }
+
+  .carteirinha-brasao img {
+    width: min(100%, 30px);
+  }
+
+  .carteirinha-brasao small,
+  .carteirinha-qr {
+    font-size: 0.57rem;
+  }
+
+  .carteirinha-qr img {
+    width: min(100%, 72px);
   }
 
   .carteirinha-campos {

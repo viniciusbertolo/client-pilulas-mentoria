@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Login from './Pages/Login';
 import Dashboard from './Pages/Dashboard';
 import Home from './Pages/Home';
@@ -26,15 +26,23 @@ import Chat from "./Pages/IA";
 import DetalheCurso from "./Pages/DetalhesCurso";
 import LandingPageEventos from "./Pages/LandingPageEventos";
 import LandingPageEventosConfirmacao from "./Pages/LandingPageEventosConfirmacao";
+import ComprovanteMatricula from "./Pages/ComprovanteMatricula";
 
 
 const user = localStorage.getItem('@user');
+
+function Inicio() {
+  const { hash } = useLocation();
+  const codigo = new URLSearchParams(hash.slice(1)).get("comprovante");
+  if (codigo !== null) return <ComprovanteMatricula codigo={codigo} sessao={user} />;
+  return user ? <Home /> : <Navigate to="/login" />;
+}
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
+        <Route path="/" element={<Inicio />} />
         <Route path="/politicas" element={<PoliticasPrivacidade />} />
         <Route path="/nova-senha" element={<UpdateSenha />} />
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />

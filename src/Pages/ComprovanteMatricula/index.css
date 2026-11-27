@@ -1,0 +1,120 @@
+.comprovante-matricula {
+  min-height: 100vh;
+  padding: clamp(12px, 5vw, 52px);
+  background: #efeaf0;
+  color: #261429;
+}
+
+.comprovante-folha {
+  box-sizing: border-box;
+  width: min(100%, 860px);
+  min-height: 680px;
+  margin-inline: auto;
+  padding: clamp(20px, 6vw, 60px);
+  border-left: clamp(5px, 1.4vw, 12px) solid #38203c;
+  background: #fff;
+  box-shadow: 0 14px 42px #26142914;
+  overflow-wrap: anywhere;
+}
+
+.comprovante-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d9ccd9;
+}
+
+.comprovante-marcas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  padding: 12px;
+  background: #140717;
+}
+
+.comprovante-marcas img {
+  width: min(40%, 136px);
+  max-height: 54px;
+  object-fit: contain;
+}
+
+.comprovante-cabecalho p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.comprovante-folha h1 {
+  margin: clamp(30px, 7vw, 65px) 0 26px;
+  color: #261429;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  text-align: center;
+}
+
+.comprovante-declaracao {
+  line-height: 1.6;
+}
+
+.comprovante-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 16px 22px;
+  margin: 0;
+  padding: 18px 0;
+  border-block: 1px solid #d9ccd9;
+}
+
+.comprovante-dados dt {
+  color: #65546a;
+  font-size: 0.85rem;
+}
+
+.comprovante-dados dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+}
+
+.comprovante-data {
+  margin: 24px 0 18px;
+  text-align: center;
+}
+
+.comprovante-assinatura {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  text-align: center;
+}
+
+.comprovante-assinatura img {
+  width: 116px;
+  height: 84px;
+  object-fit: contain;
+  filter: brightness(0);
+}
+
+.comprovante-assinatura figcaption {
+  min-width: 168px;
+  margin-top: 5px;
+  padding-top: 8px;
+  border-top: 1px solid #65546a;
+}
+
+.comprovante-validacao {
+  display: grid;
+  gap: 5px;
+  margin-top: 38px;
+  text-align: center;
+}
+
+.comprovante-validacao code {
+  color: #65546a;
+  font-size: 0.85rem;
+}
+
+.comprovante-validacao a {
+  color: #683016;
+}
