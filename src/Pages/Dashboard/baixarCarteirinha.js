@@ -60,7 +60,7 @@ function desenharFace(pdf, y, desenharConteudo) {
   pdf.roundedRect(X, y, LARGURA, ALTURA, 4, 4, "S");
 }
 
-export default async function baixarCarteirinha({ frente, verso, validade, email, logo, foto }) {
+export default async function baixarCarteirinha({ frente, verso, validade, email, logo, foto, codigoBarras }) {
   const resposta = await fetch(logo);
   if (!resposta.ok) throw new Error("Logo indisponível");
   const imagem = new Uint8Array(await resposta.arrayBuffer());
@@ -108,7 +108,8 @@ export default async function baixarCarteirinha({ frente, verso, validade, email
 
   const versoY = frenteY + ALTURA + 9;
   desenharFace(pdf, versoY, () => {
-    const rodapeY = versoY + ALTURA - ALTURA_RODAPE;
+    const alturaRodape = 22;
+    const rodapeY = versoY + ALTURA - alturaRodape;
     const marcaX = X + LARGURA - 44;
     pdf.setFillColor(CORES.marca);
     pdf.rect(marcaX, versoY, 44, rodapeY - versoY, "F");
@@ -120,10 +121,20 @@ export default async function baixarCarteirinha({ frente, verso, validade, email
     });
     desenharCampos(pdf, verso, X + 7, versoY + 20, 103);
     pdf.setFillColor(CORES.rodape);
-    pdf.rect(X, rodapeY, LARGURA, ALTURA_RODAPE, "F");
+    pdf.rect(X, rodapeY, LARGURA, alturaRodape, "F");
+    const larguraCodigo = 86;
+    const codigoX = X + (LARGURA - larguraCodigo) / 2;
+    const codigoY = rodapeY + 2;
+    const escala = larguraCodigo / codigoBarras.largura;
+    pdf.setFillColor("#ffffff");
+    pdf.rect(codigoX, codigoY, larguraCodigo, 12, "F");
+    pdf.setFillColor("#000000");
+    codigoBarras.barras.forEach(({ x, largura }) => {
+      pdf.rect(codigoX + x * escala, codigoY + 1, largura * escala, 10, "F");
+    });
     if (email) {
-      escrever(pdf, email, X + LARGURA / 2, rodapeY + 3, LARGURA - 14, {
-        tamanho: 10, maxLinhas: 2, align: "center"
+      escrever(pdf, email, X + LARGURA / 2, rodapeY + 15, LARGURA - 14, {
+        tamanho: 9, maxLinhas: 2, align: "center"
       });
     }
   });

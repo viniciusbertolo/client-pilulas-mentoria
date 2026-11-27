@@ -18,8 +18,36 @@
 .carteirinha-dialog.MuiPaper-root {
   border: 1px solid #68341f;
   border-radius: 16px;
-  background: #140717;
+  background: #140717 !important;
   color: #fafafa;
+}
+
+.carteirinha-form-cpf {
+  display: grid;
+  gap: 8px;
+}
+
+.carteirinha-form-cpf p {
+  margin: 0 0 8px;
+}
+
+.carteirinha-form-cpf input {
+  width: min(100%, 260px);
+  padding: 10px 12px;
+  border: 1px solid #806078;
+  border-radius: 6px;
+  background: #261429;
+  color: #fafafa;
+  font: inherit;
+}
+
+.carteirinha-form-cpf input:focus-visible {
+  outline: 2px solid #ff5400;
+  outline-offset: 2px;
+}
+
+.carteirinha-form-cpf [role="alert"] {
+  color: #ff9c6c;
 }
 
 .carteirinha-faces {
@@ -190,6 +218,7 @@
 
 .carteirinha-verso {
   grid-template-columns: 1fr 27%;
+  min-height: min-content;
 }
 
 .carteirinha-marca-verso {
@@ -201,8 +230,21 @@
 }
 
 .carteirinha-contato {
+  flex-direction: column;
   justify-content: center;
+  gap: 3px;
   text-align: center;
+}
+
+.carteirinha-contato span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.carteirinha-codigo-barras {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
 }
 
 .carteirinha-acoes .MuiButton-text {

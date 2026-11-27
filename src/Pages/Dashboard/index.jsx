@@ -616,7 +616,6 @@ const handleDownloadCertificado = (cursoNome) => {
         <Carteirinha
           onClose={() => setCarteirinhaAberta(false)}
           credenciais={user}
-          cursos={cursos.filter((curso) => cursosDoUsuario.includes(curso.ID_CURSO))}
         />
       )}
 

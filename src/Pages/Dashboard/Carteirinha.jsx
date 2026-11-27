@@ -4,6 +4,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import logo from "../../Assets/imgs/logo_pilulas.png";
 import baixarCarteirinha from "./baixarCarteirinha";
+import codigoBarrasCarteirinha from "./codigoBarrasCarteirinha";
 import "./carteirinha.css";
 
 const API_CARTEIRINHA = "https://backend-pilulas-mentoria.herokuapp.com/carteirinha";
@@ -16,6 +17,7 @@ function requisitarCarteirinha(caminho, metodo, dados, signal) {
     signal
   }).then((resposta) => {
     if (resposta.status === 401) throw new Error("Entre novamente para acessar sua carteirinha.");
+    if (resposta.status === 422) throw new Error("Confira o CPF informado.");
     if (!resposta.ok) throw new Error("Não foi possível concluir a solicitação.");
     return resposta;
   });
@@ -44,6 +46,13 @@ function formatarData(valor) {
   return data ? `${data[3]}/${data[2]}/${data[1]}` : valor;
 }
 
+function formatarCPF(valor) {
+  return valor.replace(/\D/g, "").slice(0, 11)
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3}\.\d{3})(\d)/, "$1.$2")
+    .replace(/(\.\d{3}\.\d{3})(\d)/, "$1-$2");
+}
+
 function Campos({ campos }) {
   return (
     <dl className="carteirinha-campos">
@@ -57,11 +66,14 @@ function Campos({ campos }) {
   );
 }
 
-export default function Carteirinha({ onClose, credenciais, cursos }) {
+export default function Carteirinha({ onClose, credenciais }) {
   const { email, password } = credenciais;
   const [usuario, setUsuario] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erroDados, setErroDados] = useState("");
+  const [cpfDigitado, setCpfDigitado] = useState("");
+  const [salvandoCPF, setSalvandoCPF] = useState(false);
+  const [erroCPF, setErroCPF] = useState("");
   const [salvandoFoto, setSalvandoFoto] = useState(false);
   const [erroFoto, setErroFoto] = useState("");
   const [baixando, setBaixando] = useState(false);
@@ -84,20 +96,42 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
 
   const nome = usuario?.nome?.trim();
   const foto = usuario?.foto ? `data:image/jpeg;base64,${usuario.foto}` : null;
-  const temVariosCursos = cursos.length > 1;
-  const curso = temVariosCursos ? `${cursos.length} vinculados` : cursos[0]?.nome;
+  const precisaCPF = Boolean(nome && !usuario.cpf);
+  const exibirCarteirinha = Boolean(nome && !precisaCPF && usuario.matricula);
+  const codigoBarras = exibirCarteirinha ? codigoBarrasCarteirinha(usuario.matricula) : null;
   const frente = [
     ["Nome", nome],
-    [temVariosCursos ? "Cursos" : "Curso", curso],
+    ["Curso", usuario?.curso || "Sem atividade registrada"],
     ["Matrícula", usuario?.matricula]
   ].filter(([, valor]) => valor);
   const verso = [
     ["Nome", nome],
-    ["CPF", usuario?.cpf],
+    ["CPF", usuario?.cpf && formatarCPF(usuario.cpf)],
     ["Matrícula", usuario?.matricula],
     ["Nascimento", formatarData(usuario?.data_nascimento)]
   ].filter(([, valor]) => valor);
-  const validade = formatarData(usuario?.validade);
+  const validade = formatarData(usuario?.validade) || "Pendente";
+
+  async function salvarCPF(evento) {
+    evento.preventDefault();
+    const cpf = cpfDigitado.replace(/\D/g, "");
+    if (cpf.length !== 11) {
+      setErroCPF("Informe os 11 dígitos do CPF.");
+      return;
+    }
+    setErroCPF("");
+    setSalvandoCPF(true);
+    try {
+      const resposta = await requisitarCarteirinha("/cpf", "PUT", { email, password, cpf });
+      const dados = await resposta.json();
+      setUsuario((atual) => ({ ...atual, cpf: dados.cpf }));
+      setCpfDigitado("");
+    } catch (falha) {
+      setErroCPF(falha.message);
+    } finally {
+      setSalvandoCPF(false);
+    }
+  }
 
   async function trocarFoto(evento) {
     const arquivo = evento.target.files[0];
@@ -121,14 +155,14 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
   }
 
   function fechar() {
-    if (!salvandoFoto) onClose();
+    if (!salvandoFoto && !salvandoCPF) onClose();
   }
 
   async function handleDownload() {
     setBaixando(true);
     setErro(false);
     try {
-      await baixarCarteirinha({ frente, verso, validade, email: usuario.email, logo, foto });
+      await baixarCarteirinha({ frente, verso, validade, email: usuario.email, logo, foto, codigoBarras });
     } catch {
       setErro(true);
     } finally {
@@ -145,7 +179,24 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
         {!carregando && !nome && (
           <p role="alert">{erroDados || "Não foi possível carregar os dados da carteirinha."}</p>
         )}
-        {nome && (
+        {precisaCPF && (
+          <form id="carteirinha-form-cpf" className="carteirinha-form-cpf" onSubmit={salvarCPF}>
+            <p>Informe seu CPF para emitir a carteirinha.</p>
+            <label htmlFor="carteirinha-cpf">CPF</label>
+            <input
+              id="carteirinha-cpf" type="text" inputMode="numeric" placeholder="000.000.000-00"
+              value={cpfDigitado} disabled={salvandoCPF}
+              onChange={(evento) => {
+                setCpfDigitado(formatarCPF(evento.target.value));
+                setErroCPF("");
+              }}
+              aria-invalid={Boolean(erroCPF)}
+              aria-describedby={erroCPF ? "carteirinha-erro-cpf" : undefined}
+            />
+            {erroCPF && <p id="carteirinha-erro-cpf" role="alert">{erroCPF}</p>}
+          </form>
+        )}
+        {exibirCarteirinha && (
           <div className="carteirinha-faces">
             <section aria-labelledby="carteirinha-frente">
               <h3 id="carteirinha-frente">Frente</h3>
@@ -168,7 +219,7 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
                 </div>
                 <div className="carteirinha-rodape">
                   <strong>Identidade estudantil</strong>
-                  {validade && <span className="carteirinha-validade">Validade<br /><b>{validade}</b></span>}
+                  <span className="carteirinha-validade">Validade<br /><b>{validade}</b></span>
                 </div>
               </div>
             </section>
@@ -182,7 +233,16 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
                 <div className="carteirinha-marca-verso">
                   <img className="carteirinha-logo" src={logo} alt="" />
                 </div>
-                <div className="carteirinha-rodape carteirinha-contato">{usuario.email}</div>
+                <div className="carteirinha-rodape carteirinha-contato">
+                  <svg className="carteirinha-codigo-barras" role="img" aria-label="Código de barras da matrícula"
+                    viewBox={`0 0 ${codigoBarras.largura} 42`} shapeRendering="crispEdges">
+                    <rect width={codigoBarras.largura} height="42" fill="#fff" />
+                    {codigoBarras.barras.map(({ x, largura }) => (
+                      <rect key={x} x={x} y="4" width={largura} height="34" fill="#000" />
+                    ))}
+                  </svg>
+                  <span>{usuario.email}</span>
+                </div>
               </div>
             </section>
           </div>
@@ -192,10 +252,16 @@ export default function Carteirinha({ onClose, credenciais, cursos }) {
         {erro && <p role="alert">Não foi possível baixar o PDF. Tente novamente.</p>}
       </DialogContent>
       <DialogActions className="carteirinha-acoes">
-        <Button onClick={fechar} disabled={salvandoFoto}>Fechar</Button>
-        <Button variant="contained" startIcon={<DownloadIcon />} disabled={!nome || baixando || salvandoFoto} onClick={handleDownload}>
-          {baixando ? "Gerando PDF..." : "Baixar PDF"}
-        </Button>
+        <Button onClick={fechar} disabled={salvandoFoto || salvandoCPF}>Fechar</Button>
+        {precisaCPF ? (
+          <Button variant="contained" type="submit" form="carteirinha-form-cpf" disabled={salvandoCPF}>
+            {salvandoCPF ? "Salvando CPF..." : "Salvar CPF"}
+          </Button>
+        ) : (
+          <Button variant="contained" startIcon={<DownloadIcon />} disabled={!exibirCarteirinha || baixando || salvandoFoto} onClick={handleDownload}>
+            {baixando ? "Gerando PDF..." : "Baixar PDF"}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );
