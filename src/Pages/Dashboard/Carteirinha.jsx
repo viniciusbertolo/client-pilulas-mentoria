@@ -233,7 +233,7 @@ export default function Carteirinha({ onClose, credenciais }) {
                     tabIndex={mostrandoVerso ? -1 : 0}
                   >
                     {foto && <img className="carteirinha-foto" src={foto} alt="" />}
-                    <PhotoCameraIcon className="carteirinha-icone-foto" />
+                    {!mostrandoVerso && <PhotoCameraIcon className="carteirinha-icone-foto" />}
                   </button>
                   <input ref={seletorFoto} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={trocarFoto} />
                   <div className="carteirinha-informacoes">
