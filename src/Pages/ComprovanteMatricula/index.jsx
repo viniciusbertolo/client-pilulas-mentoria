@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import agrogestor from "../../Assets/imgs/instituto-agrogestor.png";
 import pilulas from "../../Assets/imgs/logo_pilulas.png";
 import assinatura from "../../Assets/imgs/assinatura_branco.png";
-import { CURSO_CARTEIRINHA } from "../Dashboard/dadosCarteirinha";
+import { CURSO_CARTEIRINHA, NOME_INSTITUCIONAL } from "../Dashboard/dadosCarteirinha";
 import "./index.css";
 
 const API = "https://backend-pilulas-mentoria.herokuapp.com/matricula/verificacao";
@@ -106,7 +106,7 @@ export default function ComprovanteMatricula({ codigo, sessao }) {
           <>
             <p className="comprovante-declaracao">
               Declaramos que <strong>{dados.nome}</strong>, matrícula <strong>{dados.matricula}</strong>,
-              possui vínculo de matrícula registrado na plataforma Pílulas de Mentoria.
+              possui vínculo de matrícula registrado na {NOME_INSTITUCIONAL}.
             </p>
             <dl className="comprovante-dados">
               <div><dt>Curso informado na carteirinha</dt><dd>{CURSO_CARTEIRINHA}</dd></div>

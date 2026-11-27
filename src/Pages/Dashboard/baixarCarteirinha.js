@@ -81,12 +81,12 @@ export default async function baixarCarteirinha({
   pdf.setFillColor(CORES.laranja);
   pdf.rect(0, 0, faixaFoto, 84, "F");
   pdf.setFillColor(CORES.fundo);
-  pdf.rect(faixaFoto, 0, larguraPagina - faixaFoto, 41, "F");
+  pdf.rect(faixaFoto, 0, larguraPagina - faixaFoto, 44, "F");
   pdf.setFillColor(CORES.painel);
-  pdf.rect(faixaFoto, 41, larguraPagina - faixaFoto, 77, "F");
-  pdf.addImage(imagem, "PNG", 64, 12, 60, 60 * 158 / 500);
-  pdf.addImage(agrogestor, "PNG", 135, 10, 59, 59 * 127 / 360);
-  escrever(pdf, nomeInstitucional, 68, 33, 134, { tamanho: 12, cor: CORES.papel, negrito: true });
+  pdf.rect(faixaFoto, 44, larguraPagina - faixaFoto, 74, "F");
+  pdf.addImage(imagem, "PNG", 64, 8, 60, 60 * 158 / 500);
+  pdf.addImage(agrogestor, "PNG", 135, 6, 59, 59 * 127 / 360);
+  escrever(pdf, nomeInstitucional, 68, 34, 134, { tamanho: 12, cor: CORES.papel, negrito: true });
   desenharFoto(pdf, foto, margem, 32);
 
   const textoX = 75;
@@ -116,8 +116,7 @@ export default async function baixarCarteirinha({
   pdf.setFillColor(CORES.laranja);
   pdf.rect(marcaX, topoVerso, 2.5, alturaDados, "F");
   pdf.addImage(brasao, "PNG", marcaX + 15, topoVerso + 13, 19, 22);
-  escrever(pdf, "Referência visual", marcaX + 7, topoVerso + 39, 37, { tamanho: 8, cor: CORES.papel });
-  escrever(pdf, "Estado de São Paulo", marcaX + 7, topoVerso + 44, 37, { tamanho: 8, cor: CORES.papel });
+  escrever(pdf, "Estado de São Paulo", marcaX + 7, topoVerso + 40, 37, { tamanho: 8, cor: CORES.papel });
   if (comprovante) {
     const qrX = marcaX + 9;
     const qrY = topoVerso + 56;

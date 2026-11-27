@@ -265,7 +265,7 @@ export default function Carteirinha({ onClose, credenciais }) {
                   <div className="carteirinha-marca-verso">
                     <div className="carteirinha-brasao">
                       <img src={brasaoSP} alt="Brasão do Estado de São Paulo" />
-                      <small>Referência visual<br />Estado de São Paulo</small>
+                      <small>Estado de São Paulo</small>
                     </div>
                     {usuario.comprovante && (
                       <a className="carteirinha-qr" href={usuario.comprovante.url} target="_blank" rel="noreferrer">

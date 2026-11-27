@@ -209,7 +209,7 @@
 }
 
 .carteirinha-nome-institucional {
-  margin: 5px 0 0;
+  margin: clamp(9px, 1.25vw, 16px) 0 0;
   color: #fafafa;
   font-size: 0.85em;
   font-weight: 700;
@@ -217,14 +217,15 @@
 }
 
 .carteirinha-marcas {
+  --espaco-marcas: clamp(12px, 2vw, 24px);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--espaco-marcas);
   width: 100%;
 }
 
 .carteirinha-marcas .carteirinha-logo {
-  width: min(calc((100% - 12px) / 2), 155px);
+  width: min(calc((100% - var(--espaco-marcas)) / 2), 155px);
   object-fit: contain;
 }
 
