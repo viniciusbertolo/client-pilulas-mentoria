@@ -336,6 +336,10 @@
   height: auto;
 }
 
+.carteirinha-brasao {
+  max-width: 86px;
+}
+
 .carteirinha-brasao small,
 .carteirinha-qr {
   color: #fafafa;
@@ -349,21 +353,26 @@
 }
 
 .carteirinha-contato {
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
   padding-block: 14px;
   text-align: center;
 }
 
-.carteirinha-contato span {
+.carteirinha-codigo-contato {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
   min-width: 0;
+}
+
+.carteirinha-codigo-contato span {
   max-width: 100%;
 }
 
 .carteirinha-codigo-barras {
   display: block;
-  flex-shrink: 0;
   width: min(100%, 390px);
   height: auto;
 }
@@ -499,8 +508,12 @@
     font-size: 0.78rem;
   }
 
-  .carteirinha-contato {
+  .carteirinha-codigo-contato {
     gap: 5px;
+  }
+
+  .carteirinha-brasao {
+    max-width: 64px;
   }
 
   .carteirinha-codigo-barras {

@@ -263,10 +263,7 @@ export default function Carteirinha({ onClose, credenciais }) {
                     <Campos campos={verso} />
                   </div>
                   <div className="carteirinha-marca-verso">
-                    <div className="carteirinha-brasao">
-                      <img src={brasaoSP} alt="Brasão do Estado de São Paulo" />
-                      <small>Estado de São Paulo</small>
-                    </div>
+                    <img className="carteirinha-logo" src={logoAgrogestor} alt="Instituto Agrogestor" />
                     {usuario.comprovante && (
                       <a className="carteirinha-qr" href={usuario.comprovante.url} target="_blank" rel="noreferrer">
                         <img src={usuario.comprovante.qr} alt="" />
@@ -275,14 +272,20 @@ export default function Carteirinha({ onClose, credenciais }) {
                     )}
                   </div>
                   <div className="carteirinha-rodape carteirinha-contato">
-                    <svg className="carteirinha-codigo-barras" role="img" aria-label="Código de barras da matrícula"
-                      viewBox={`0 0 ${codigoBarras.largura} 42`} shapeRendering="crispEdges">
-                      <rect width={codigoBarras.largura} height="42" fill="#fff" />
-                      {codigoBarras.barras.map(({ x, largura }) => (
-                        <rect key={x} x={x} y="4" width={largura} height="34" fill="#000" />
-                      ))}
-                    </svg>
-                    <span>{dados.email}</span>
+                    <div className="carteirinha-codigo-contato">
+                      <svg className="carteirinha-codigo-barras" role="img" aria-label="Código de barras da matrícula"
+                        viewBox={`0 0 ${codigoBarras.largura} 42`} shapeRendering="crispEdges">
+                        <rect width={codigoBarras.largura} height="42" fill="#fff" />
+                        {codigoBarras.barras.map(({ x, largura }) => (
+                          <rect key={x} x={x} y="4" width={largura} height="34" fill="#000" />
+                        ))}
+                      </svg>
+                      <span>{dados.email}</span>
+                    </div>
+                    <div className="carteirinha-brasao">
+                      <img src={brasaoSP} alt="Brasão do Estado de São Paulo" />
+                      <small>Estado de São Paulo</small>
+                    </div>
                   </div>
                 </section>
               </div>

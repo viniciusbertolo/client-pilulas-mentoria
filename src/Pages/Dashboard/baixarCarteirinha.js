@@ -115,8 +115,7 @@ export default async function baixarCarteirinha({
   pdf.rect(marcaX, topoVerso, larguraPagina - marcaX, alturaDados, "F");
   pdf.setFillColor(CORES.laranja);
   pdf.rect(marcaX, topoVerso, 2.5, alturaDados, "F");
-  pdf.addImage(brasao, "PNG", marcaX + 15, topoVerso + 13, 19, 22);
-  escrever(pdf, "Estado de São Paulo", marcaX + 7, topoVerso + 40, 37, { tamanho: 8, cor: CORES.papel });
+  pdf.addImage(agrogestor, "PNG", marcaX + 4, topoVerso + 27, 40, 40 * 127 / 360);
   if (comprovante) {
     const qrX = marcaX + 9;
     const qrY = topoVerso + 56;
@@ -143,6 +142,8 @@ export default async function baixarCarteirinha({
   codigoBarras.barras.forEach(({ x, largura }) => {
     pdf.rect(margem + x * escala, codigoY + 8, largura * escala, 19, "F");
   });
+  pdf.addImage(brasao, "PNG", marcaX + 6, codigoY, 19, 22);
+  escrever(pdf, "Estado de São Paulo", marcaX, codigoY + 26, 38, { tamanho: 8, cor: CORES.textoSecundario });
 
   pdf.save("carteirinha-pilulas-de-mentoria.pdf");
 }
