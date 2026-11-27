@@ -5,8 +5,9 @@ const CORES = {
   laranja: "#ff5400",
   texto: "#261429",
   textoSecundario: "#65546a",
-  branco: "#fafafa",
-  divisoria: "#d9ccd9",
+  papel: "#fbf8fb",
+  painel: "#eee5ef",
+  divisoria: "#dbcfde",
   avatar: "#492d48",
   silhueta: "#e6cfdf"
 };
@@ -26,9 +27,18 @@ function escreverCampo(pdf, rotulo, valor, x, y, largura, tamanho = 13) {
   return escrever(pdf, valor || "—", x, y + 6, largura, { tamanho, negrito: true });
 }
 
+function ajustarFonte(pdf, valor, largura, tamanho, maxLinhas) {
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(tamanho);
+  while (tamanho > 9 && pdf.splitTextToSize(valor, largura).length > maxLinhas) {
+    pdf.setFontSize(--tamanho);
+  }
+  return tamanho;
+}
+
 function desenharFoto(pdf, foto, x, y) {
-  const largura = 42;
-  const altura = 52.5;
+  const largura = 50;
+  const altura = 62.5;
   if (foto) {
     pdf.saveGraphicsState();
     pdf.roundedRect(x, y, largura, altura, 2, 2, null);
@@ -42,8 +52,8 @@ function desenharFoto(pdf, foto, x, y) {
   pdf.setFillColor(CORES.avatar);
   pdf.roundedRect(x, y, largura, altura, 2, 2, "F");
   pdf.setFillColor(CORES.silhueta);
-  pdf.circle(x + largura / 2, y + 17, 6, "F");
-  pdf.roundedRect(x + 8, y + 28, 26, 15, 6, 6, "F");
+  pdf.circle(x + largura / 2, y + 22, 7.5, "F");
+  pdf.roundedRect(x + 9, y + 34, 32, 19, 7, 7, "F");
 }
 
 export default async function baixarCarteirinha({
@@ -55,57 +65,68 @@ export default async function baixarCarteirinha({
   const pdf = new jsPDF({ format: "a4", unit: "mm" });
   pdf.setProperties({ title: "Identidade estudantil" });
 
-  const margem = 20;
+  const margem = 14;
   const larguraPagina = pdf.internal.pageSize.getWidth();
-  const limiteDireito = larguraPagina - margem;
-  const larguraUtil = limiteDireito - margem;
+  const alturaPagina = pdf.internal.pageSize.getHeight();
+  const meio = alturaPagina / 2;
+  pdf.setFillColor(CORES.papel);
+  pdf.rect(0, 0, larguraPagina, alturaPagina, "F");
+
+  const faixaFoto = 49;
+  pdf.setFillColor(CORES.laranja);
+  pdf.rect(0, 0, faixaFoto, 84, "F");
   pdf.setFillColor(CORES.fundo);
-  pdf.rect(0, 0, larguraPagina, 70, "F");
+  pdf.rect(faixaFoto, 0, larguraPagina - faixaFoto, 41, "F");
+  pdf.setFillColor(CORES.painel);
+  pdf.rect(faixaFoto, 41, larguraPagina - faixaFoto, 77, "F");
+  pdf.addImage(imagem, "PNG", 70, 9, 76, 76 * 158 / 500);
+  desenharFoto(pdf, foto, margem, 32);
+
+  const textoX = 75;
+  const larguraTexto = larguraPagina - textoX - margem;
+  const tamanhoNome = ajustarFonte(pdf, nome, larguraTexto, 21, 3);
+  const fimNome = escreverCampo(pdf, "Nome", nome, textoX, 49, larguraTexto, tamanhoNome);
+  escreverCampo(pdf, "Curso", curso, textoX, Math.max(79, fimNome + 4), larguraTexto, 17);
+  escreverCampo(pdf, "Matrícula", matricula, textoX, 104, 78);
+  escrever(pdf, "Identidade estudantil", margem, 128, 146, { tamanho: 24, negrito: true });
+
+  const validadeX = larguraPagina - 42;
   pdf.setFillColor(CORES.laranja);
-  pdf.rect(0, 0, larguraPagina, 2.5, "F");
-  pdf.addImage(imagem, "PNG", margem - 3.5, 14, 64, 64 * 158 / 500);
-  escrever(pdf, "Identidade estudantil", margem, 46, 120, {
-    tamanho: 26, cor: CORES.branco, negrito: true
-  });
+  pdf.rect(validadeX, 101, 42, 40, "F");
+  escrever(pdf, "Validade", validadeX + 6, 112, 30, { tamanho: 12, negrito: true });
+  escrever(pdf, validade, validadeX + 6, 121, 30, { tamanho: 15, negrito: true });
 
-  const validadeX = limiteDireito - 39;
+  const topoVerso = meio + 2;
+  const alturaDados = 105;
+  const marcaX = larguraPagina - 48;
+  const larguraDados = marcaX - margem - 8;
+  pdf.setFillColor(CORES.divisoria);
+  pdf.rect(0, meio - 2, larguraPagina, 4, "F");
+  pdf.setFillColor(CORES.painel);
+  pdf.rect(0, topoVerso, marcaX, alturaDados, "F");
+  pdf.setFillColor(CORES.fundo);
+  pdf.rect(marcaX, topoVerso, larguraPagina - marcaX, alturaDados, "F");
   pdf.setFillColor(CORES.laranja);
-  pdf.roundedRect(validadeX, 34, 39, 25, 2, 2, "F");
-  escrever(pdf, "Validade", validadeX + 4, 39, 31, { tamanho: 10 });
-  escrever(pdf, validade, validadeX + 4, 46, 31, { tamanho: 15, negrito: true });
+  pdf.rect(marcaX, topoVerso, 2.5, alturaDados, "F");
+  pdf.addImage(imagem, "PNG", marcaX + 5, topoVerso + 46, 39, 39 * 158 / 500);
 
-  desenharFoto(pdf, foto, margem, 87);
-  const textoX = margem + 54;
-  const larguraTexto = limiteDireito - textoX;
-  let tamanhoNome = 21;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(tamanhoNome);
-  while (tamanhoNome > 12 && pdf.splitTextToSize(nome, larguraTexto).length > 3) {
-    pdf.setFontSize(--tamanhoNome);
-  }
-  const fimNome = escreverCampo(pdf, "Nome", nome, textoX, 90, larguraTexto, tamanhoNome);
-  const fimCurso = escreverCampo(pdf, "Curso", curso, textoX, Math.max(116, fimNome + 5), larguraTexto, 17);
-
-  const divisoriaY = Math.max(155, fimCurso + 12);
-  pdf.setDrawColor(CORES.divisoria);
-  pdf.setLineWidth(0.35);
-  pdf.line(margem, divisoriaY, limiteDireito, divisoriaY);
-  escrever(pdf, "Dados do estudante", margem, divisoriaY + 9, larguraUtil, { tamanho: 16, negrito: true });
-
-  const dadosY = divisoriaY + 24;
-  const larguraColuna = larguraUtil / 3;
-  escreverCampo(pdf, "CPF", cpf, margem, dadosY, larguraColuna - 5);
-  escreverCampo(pdf, "Nascimento", nascimento, margem + larguraColuna, dadosY, larguraColuna - 5);
+  escrever(pdf, "Dados do estudante", margem, topoVerso + 10, larguraDados, { tamanho: 19, negrito: true });
+  const tamanhoNomeVerso = ajustarFonte(pdf, nome, larguraDados, 17, 3);
+  const fimNomeVerso = escreverCampo(pdf, "Nome", nome, margem, topoVerso + 27, larguraDados, tamanhoNomeVerso);
+  const dadosY = Math.max(topoVerso + 52, fimNomeVerso + 5);
+  const larguraColuna = larguraDados / 3;
+  escreverCampo(pdf, "CPF", cpf, margem, dadosY, larguraColuna - 4);
+  escreverCampo(pdf, "Nascimento", nascimento, margem + larguraColuna, dadosY, larguraColuna - 4);
   escreverCampo(pdf, "Matrícula", matricula, margem + 2 * larguraColuna, dadosY, larguraColuna);
-  const fimEmail = escreverCampo(pdf, "E-mail", email, margem, dadosY + 23, larguraUtil);
+  const tamanhoEmail = ajustarFonte(pdf, email || "", larguraDados, 13, 3);
+  escreverCampo(pdf, "E-mail", email, margem, dadosY + 22, larguraDados, tamanhoEmail);
 
-  const codigoY = Math.max(239, fimEmail + 15);
-  pdf.line(margem, codigoY - 6, limiteDireito, codigoY - 6);
-  escrever(pdf, "Código de barras da matrícula", margem, codigoY, larguraUtil, { tamanho: 10, cor: CORES.textoSecundario });
-  const escala = 92 / codigoBarras.largura;
+  const codigoY = topoVerso + alturaDados + 7;
+  escrever(pdf, "Código de barras da matrícula", margem, codigoY, larguraDados, { tamanho: 10, cor: CORES.textoSecundario });
+  const escala = 115 / codigoBarras.largura;
   pdf.setFillColor("#000000");
   codigoBarras.barras.forEach(({ x, largura }) => {
-    pdf.rect(margem + x * escala, codigoY + 8, largura * escala, 17, "F");
+    pdf.rect(margem + x * escala, codigoY + 8, largura * escala, 19, "F");
   });
 
   pdf.save("carteirinha-pilulas-de-mentoria.pdf");

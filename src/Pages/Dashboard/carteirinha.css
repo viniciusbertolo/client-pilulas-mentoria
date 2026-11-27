@@ -1,8 +1,48 @@
 .carteirinha-dialog.MuiPaper-root {
+  width: min(90vw, 600px);
+  max-width: 90vw;
+  max-height: 92dvh;
+  margin: 0;
   border: 1px solid #68341f;
   border-radius: 16px;
   background: #140717 !important;
   color: #fafafa;
+}
+
+.carteirinha-dialog-amplo.MuiPaper-root {
+  --largura-previa: 820px;
+  width: 90vw;
+}
+
+.carteirinha-dialog-amplo .carteirinha-cabecalho,
+.carteirinha-dialog-amplo .carteirinha-acoes {
+  box-sizing: border-box;
+  width: min(100%, calc(var(--largura-previa) + 48px));
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.carteirinha-dialog .carteirinha-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.carteirinha-cabecalho h2 {
+  margin: 0;
+  font: inherit;
+}
+
+.carteirinha-cabecalho .carteirinha-virar {
+  border-color: #ff5400;
+  color: #ff9c6c;
+}
+
+.carteirinha-cabecalho .carteirinha-virar:hover {
+  border-color: #ff9c6c;
+  background: #382032;
 }
 
 .carteirinha-form-cpf {
@@ -33,53 +73,65 @@
   color: #ff9c6c;
 }
 
-.carteirinha-faces {
-  display: grid;
-  gap: 16px;
-  width: min(100%, 440px);
+.carteirinha-previa {
+  width: min(100%, var(--largura-previa));
   margin-inline: auto;
 }
 
-.carteirinha-faces h3 {
-  margin: 0 0 6px;
-  font-size: 0.875rem;
+.carteirinha-orientacao {
+  perspective: 1600px;
+}
+
+.carteirinha-giro {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 420ms ease;
+}
+
+.carteirinha-giro-verso {
+  transform: rotateY(180deg);
 }
 
 .carteirinha-face {
+  grid-area: 1 / 1;
   position: relative;
   display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 210px;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-width: 0;
+  min-height: min-content;
   aspect-ratio: 85.6 / 54;
   overflow: hidden;
-  isolation: isolate;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border: 1px solid #634552;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #261429;
-  font-size: clamp(0.75rem, 3vw, 0.95rem);
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+}
+
+.carteirinha-face[aria-hidden="true"] {
+  pointer-events: none;
 }
 
 .carteirinha-frente {
-  grid-template-columns: 31% 1fr;
-  grid-template-rows: minmax(min-content, 1fr) auto;
-  min-height: min-content;
+  grid-template-columns: 32% minmax(0, 1fr);
 }
 
 .carteirinha-frente::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0 auto 20% 0;
+  inset: 0 auto 0 0;
   width: 25%;
   background: #ff5400;
+  pointer-events: none;
 }
 
 .carteirinha-avatar {
   position: relative;
   align-self: center;
-  width: 78%;
+  width: min(72%, 185px);
   aspect-ratio: 4 / 5;
-  margin-left: 14%;
+  margin-inline: auto;
   padding: 0;
   overflow: hidden;
   border: 2px solid #fafafa;
@@ -148,7 +200,7 @@
 
 .carteirinha-logo {
   display: block;
-  width: min(100%, 138px);
+  width: min(100%, 190px);
   height: auto;
 }
 
@@ -157,9 +209,9 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: 9px;
+  gap: clamp(12px, 2vw, 22px);
   min-width: 0;
-  padding: 12px;
+  padding: clamp(16px, 3.2vw, 38px);
 }
 
 .carteirinha-informacoes strong,
@@ -169,7 +221,8 @@
 
 .carteirinha-campos {
   display: grid;
-  gap: 5px;
+  width: 100%;
+  gap: 12px 20px;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -180,18 +233,20 @@
 }
 
 .carteirinha-campos dd {
-  margin: 0;
+  margin: 2px 0 0;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .carteirinha-rodape {
+  position: relative;
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
+  min-width: 0;
+  padding: 12px clamp(16px, 3.2vw, 38px);
   background: #140717;
   overflow-wrap: anywhere;
 }
@@ -202,32 +257,39 @@
   display: grid;
   place-content: center;
   gap: 2px;
-  width: 76px;
+  width: 88px;
   aspect-ratio: 1;
   padding: 4px;
   border-radius: 4px;
   background: #ff5400;
   color: #140717;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   text-align: center;
 }
 
 .carteirinha-validade b {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .carteirinha-verso {
-  grid-template-columns: 1fr 27%;
-  grid-template-rows: minmax(min-content, 1fr) auto;
-  min-height: min-content;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  transform: rotateY(180deg);
+}
+
+.carteirinha-verso .carteirinha-campos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.carteirinha-verso .carteirinha-campos > :first-child {
+  grid-column: 1 / -1;
 }
 
 .carteirinha-marca-verso {
   display: grid;
   place-items: center;
-  padding: 6px;
+  padding: 12px;
   border-left: 3px solid #ff5400;
   background: #1a0f1f;
 }
@@ -235,8 +297,8 @@
 .carteirinha-contato {
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
-  padding-block: 9px;
+  gap: 8px;
+  padding-block: 14px;
   text-align: center;
 }
 
@@ -248,7 +310,7 @@
 .carteirinha-codigo-barras {
   display: block;
   flex-shrink: 0;
-  width: min(100%, 300px);
+  width: min(100%, 390px);
   height: auto;
 }
 
@@ -271,20 +333,139 @@
   color: #e6cfdf;
 }
 
-@media (min-width: 760px) {
-  .carteirinha-faces {
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (prefers-reduced-motion: reduce) {
+  .carteirinha-giro {
+    transition: none;
   }
 }
 
-@media (max-width: 599px) {
-  .carteirinha-dialog.MuiPaper-root {
-    width: calc(100% - 24px);
-    margin: 12px;
+@media (max-width: 600px) {
+  .carteirinha-dialog .MuiDialogContent-root,
+  .carteirinha-dialog .carteirinha-cabecalho,
+  .carteirinha-dialog .carteirinha-acoes {
+    padding-inline: 12px;
   }
 
-  .carteirinha-dialog .MuiDialogContent-root {
-    padding-inline: 12px;
+  .carteirinha-cabecalho h2 {
+    font-size: 1.05rem;
+  }
+
+  .carteirinha-cabecalho .carteirinha-virar {
+    font-size: 0.75rem;
+  }
+
+  .carteirinha-dialog-amplo .MuiDialogContent-root {
+    padding-inline: 6px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .carteirinha-previa {
+    --lado-curto: calc(90vw - 14px);
+    --lado-longo: min(calc(var(--lado-curto) * 1.6), max(340px, calc(92dvh - 128px)));
+    position: relative;
+    width: var(--lado-curto);
+    height: var(--lado-longo);
+    overflow: clip;
+  }
+
+  .carteirinha-orientacao {
+    position: absolute;
+    top: 0;
+    left: var(--lado-curto);
+    width: var(--lado-longo);
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+
+  .carteirinha-giro {
+    height: var(--lado-curto);
+  }
+
+  .carteirinha-face {
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    font-size: clamp(0.77rem, 3.5vw, 1rem);
+  }
+
+  .carteirinha-informacoes {
+    gap: 9px;
+    min-height: 0;
+    padding: 12px 16px;
+    justify-content: safe center;
+    overflow: auto;
+  }
+
+  .carteirinha-logo {
+    width: min(100%, 148px);
+  }
+
+  .carteirinha-campos {
+    gap: 7px 12px;
+  }
+
+  .carteirinha-frente .carteirinha-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .carteirinha-frente .carteirinha-campos > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .carteirinha-rodape {
+    padding: 7px 16px;
+  }
+
+  .carteirinha-validade {
+    width: 66px;
+    font-size: 0.72rem;
+  }
+
+  .carteirinha-validade b {
+    font-size: 0.78rem;
+  }
+
+  .carteirinha-contato {
+    gap: 5px;
+  }
+
+  .carteirinha-codigo-barras {
+    width: min(100%, 245px);
+  }
+}
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .carteirinha-dialog .carteirinha-cabecalho {
+    flex-wrap: nowrap;
+    padding-block: 12px;
+  }
+
+  .carteirinha-cabecalho h2 {
+    min-width: 0;
+    font-size: 1rem;
+  }
+
+  .carteirinha-cabecalho .carteirinha-virar {
+    flex-shrink: 0;
+    padding-inline: 7px;
+  }
+
+  .carteirinha-virar .MuiButton-startIcon {
+    display: none;
+  }
+
+  .carteirinha-informacoes {
+    gap: 7px;
+    padding-block: 9px;
+  }
+
+  .carteirinha-logo {
+    width: min(100%, 120px);
+  }
+
+  .carteirinha-campos {
+    row-gap: 5px;
   }
 }
