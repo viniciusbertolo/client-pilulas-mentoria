@@ -281,6 +281,7 @@ import Loading from "../../Components/Loading";
 import jsPDF from 'jspdf'; // <--- 1. IMPORTAR A BIBLIOTECA
 import logo from '../../Assets/imgs/logo_pilulas.png'; 
 import assinatura from '../../Assets/imgs/assinatura_branco.png';
+import Carteirinha from "./Carteirinha";
 
 export default function Dashboard(props) {
   const [cursos, setCursos] = useState([]);
@@ -290,6 +291,7 @@ export default function Dashboard(props) {
   const [busca, setBusca] = useState("");
   const [progressData, setProgressData] = useState({});
   const [isLoadingProgress, setIsLoadingProgress] = useState(true);
+  const [carteirinhaAberta, setCarteirinhaAberta] = useState(false);
   
   const user = JSON.parse(localStorage.getItem("@user")) || {};
 
@@ -593,6 +595,11 @@ const handleDownloadCertificado = (cursoNome) => {
           <h1>Meus Cursos</h1>
           <p>Selecione um curso e continue o aprendizado</p>
           <Link to="/" className="voltar_para_home"><NavigateBeforeIcon />Voltar</Link>
+          {user.email && (
+            <button type="button" className="carteirinha-abrir" onClick={() => setCarteirinhaAberta(true)}>
+              Ver carteirinha
+            </button>
+          )}
         </div>
         <input
           type="text"
@@ -604,6 +611,14 @@ const handleDownloadCertificado = (cursoNome) => {
       </div>
 
       {!removeLoading && <Loading />}
+
+      {carteirinhaAberta && (
+        <Carteirinha
+          onClose={() => setCarteirinhaAberta(false)}
+          credenciais={user}
+          cursos={cursos.filter((curso) => cursosDoUsuario.includes(curso.ID_CURSO))}
+        />
+      )}
 
       <div className="dash_cursos">
         {removeLoading && cursosFiltrados.map((value) => {
