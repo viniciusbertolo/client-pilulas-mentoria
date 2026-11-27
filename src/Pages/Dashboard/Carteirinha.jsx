@@ -8,6 +8,7 @@ import codigoBarrasCarteirinha from "./codigoBarrasCarteirinha";
 import "./carteirinha.css";
 
 const API_CARTEIRINHA = "https://backend-pilulas-mentoria.herokuapp.com/carteirinha";
+const CURSO_CARTEIRINHA = "MBM em Neurociências";
 
 function requisitarCarteirinha(caminho, metodo, dados, signal) {
   return fetch(`${API_CARTEIRINHA}${caminho}`, {
@@ -99,18 +100,26 @@ export default function Carteirinha({ onClose, credenciais }) {
   const precisaCPF = Boolean(nome && !usuario.cpf);
   const exibirCarteirinha = Boolean(nome && !precisaCPF && usuario.matricula);
   const codigoBarras = exibirCarteirinha ? codigoBarrasCarteirinha(usuario.matricula) : null;
+  const dados = {
+    nome,
+    curso: CURSO_CARTEIRINHA,
+    matricula: usuario?.matricula,
+    cpf: usuario?.cpf && formatarCPF(usuario.cpf),
+    nascimento: formatarData(usuario?.data_nascimento),
+    validade: formatarData(usuario?.validade) || "Pendente",
+    email: usuario?.email
+  };
   const frente = [
-    ["Nome", nome],
-    ["Curso", usuario?.curso || "Sem atividade registrada"],
-    ["Matrícula", usuario?.matricula]
+    ["Nome", dados.nome],
+    ["Curso", dados.curso],
+    ["Matrícula", dados.matricula]
   ].filter(([, valor]) => valor);
   const verso = [
-    ["Nome", nome],
-    ["CPF", usuario?.cpf && formatarCPF(usuario.cpf)],
-    ["Matrícula", usuario?.matricula],
-    ["Nascimento", formatarData(usuario?.data_nascimento)]
+    ["Nome", dados.nome],
+    ["CPF", dados.cpf],
+    ["Matrícula", dados.matricula],
+    ["Nascimento", dados.nascimento]
   ].filter(([, valor]) => valor);
-  const validade = formatarData(usuario?.validade) || "Pendente";
 
   async function salvarCPF(evento) {
     evento.preventDefault();
@@ -162,7 +171,7 @@ export default function Carteirinha({ onClose, credenciais }) {
     setBaixando(true);
     setErro(false);
     try {
-      await baixarCarteirinha({ frente, verso, validade, email: usuario.email, logo, foto, codigoBarras });
+      await baixarCarteirinha({ ...dados, logo, foto, codigoBarras });
     } catch {
       setErro(true);
     } finally {
@@ -171,7 +180,7 @@ export default function Carteirinha({ onClose, credenciais }) {
   }
 
   return (
-    <Dialog open onClose={fechar} fullWidth maxWidth="sm" aria-labelledby="carteirinha-titulo"
+    <Dialog open onClose={fechar} fullWidth maxWidth={exibirCarteirinha ? "md" : "sm"} aria-labelledby="carteirinha-titulo"
       PaperProps={{ className: "carteirinha-dialog" }}>
       <DialogTitle id="carteirinha-titulo">Carteirinha do aluno</DialogTitle>
       <DialogContent>
@@ -219,7 +228,7 @@ export default function Carteirinha({ onClose, credenciais }) {
                 </div>
                 <div className="carteirinha-rodape">
                   <strong>Identidade estudantil</strong>
-                  <span className="carteirinha-validade">Validade<br /><b>{validade}</b></span>
+                  <span className="carteirinha-validade">Validade<b>{dados.validade}</b></span>
                 </div>
               </div>
             </section>
@@ -241,7 +250,7 @@ export default function Carteirinha({ onClose, credenciais }) {
                       <rect key={x} x={x} y="4" width={largura} height="34" fill="#000" />
                     ))}
                   </svg>
-                  <span>{usuario.email}</span>
+                  <span>{dados.email}</span>
                 </div>
               </div>
             </section>

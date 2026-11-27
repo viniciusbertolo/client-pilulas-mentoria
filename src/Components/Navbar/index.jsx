@@ -93,13 +93,16 @@ import SchoolIcon from '@mui/icons-material/School';
 import SourceIcon from '@mui/icons-material/Source';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import HomeIcon from '@mui/icons-material/Home';
+import BadgeIcon from '@mui/icons-material/Badge';
 import logo from "../../Assets/imgs/logo_pilulas.png";
+import Carteirinha from "../../Pages/Dashboard/Carteirinha";
 import Swal from 'sweetalert2';
 import './index.css';
 
 export default function Navbar({ black }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false); // Controle do menu de hambúrguer
   const [isLogged, setIsLogged] = useState(false);
+  const [credenciaisCarteirinha, setCredenciaisCarteirinha] = useState(null);
   const navigate = useNavigate();
 
   const toggleMenu = () => {
@@ -195,7 +198,10 @@ export default function Navbar({ black }) {
                 src="https://i.pinimg.com/564x/b6/77/cd/b677cd1cde292f261166533d6fe75872.jpg"
                 alt="Usuário"
               />
-              <MenuIcon className="hamburger-menu" onClick={toggleMenu} />
+              <button className="hamburger-menu-toggle" type="button" aria-label="Menu" aria-expanded={isMenuOpen}
+                onClick={toggleMenu}>
+                <MenuIcon className="hamburger-menu" />
+              </button>
             </>
           ) : (
             <button
@@ -216,12 +222,19 @@ export default function Navbar({ black }) {
           <div className="menu-lateral open">
             <div className="item-menu"><HomeIcon className="logoutIcon" /><Link to="/todos-cursos">Todos os cursos</Link></div>
             <div className="item-menu"><SchoolIcon className="logoutIcon" /><Link to="/cursos">Meus cursos</Link></div>
+            <button className="item-menu menu-acao" type="button" aria-haspopup="dialog"
+              onClick={() => setCredenciaisCarteirinha(JSON.parse(localStorage.getItem("@user")))}>
+              <BadgeIcon className="logoutIcon" />Ver carteirinha
+            </button>
             <div className="item-menu"><SourceIcon className="logoutIcon" /><Link to="/materiais">Materiais</Link></div>
             <div className="item-menu"><TipsAndUpdatesIcon className="logoutIcon"/><Link to="/ia" target="_blank" rel="noopener noreferrer">Tenebris AI</Link></div>
             <div className="item-menu" onClick={logout}><LogoutIcon className="logoutIcon" /><p>Logout</p></div>
           </div>
         )}
       </div>
+      {credenciaisCarteirinha && (
+        <Carteirinha credenciais={credenciaisCarteirinha} onClose={() => setCredenciaisCarteirinha(null)} />
+      )}
     </header>
   );
 }
